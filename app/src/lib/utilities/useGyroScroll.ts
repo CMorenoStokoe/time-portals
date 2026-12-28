@@ -7,9 +7,12 @@ let targetVelocityY = 0;
 let currentVelocityX = 0;
 let currentVelocityY = 0;
 let isLoopRunning = false;
+let rafId: number | null = null;
 let scrollTarget: HTMLElement | null = null;
 
 function updateScroll() {
+	if (!isLoopRunning) return;
+
 	currentVelocityX += (targetVelocityX - currentVelocityX) * smoothing;
 	currentVelocityY += (targetVelocityY - currentVelocityY) * smoothing;
 
@@ -30,7 +33,20 @@ function updateScroll() {
 		}
 	}
 
-	requestAnimationFrame(updateScroll);
+	rafId = requestAnimationFrame(updateScroll);
+}
+
+export function stopGyroScroll() {
+	if (rafId !== null) {
+		cancelAnimationFrame(rafId);
+		rafId = null;
+	}
+	isLoopRunning = false;
+	targetVelocityX = 0;
+	targetVelocityY = 0;
+	currentVelocityX = 0;
+	currentVelocityY = 0;
+	scrollTarget = null;
 }
 
 export async function requestGyroPermission() {
@@ -56,6 +72,6 @@ export function useGyroScroll(event: DeviceOrientationEvent, target?: HTMLElemen
 
 	if (!isLoopRunning) {
 		isLoopRunning = true;
-		requestAnimationFrame(updateScroll);
+		rafId = requestAnimationFrame(updateScroll);
 	}
 }

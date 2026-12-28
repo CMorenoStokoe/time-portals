@@ -2,8 +2,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const inputFolder = path.resolve('static/media');
-const outputFolder = path.resolve('static/media/thumbnails');
+const domainArgIndex = process.argv.indexOf('--domain');
+const domain = domainArgIndex !== -1 ? process.argv[domainArgIndex + 1] : 'gibraltar';
+const inputFolder =
+	domain === 'jordan' ? path.resolve('static/media/jordan') : path.resolve('static/media');
+const outputFolder = path.join(inputFolder, 'thumbnails');
 
 const toSharpPath = (filePath: string) => {
 	if (process.platform !== 'win32') return filePath;
@@ -23,7 +26,9 @@ const webpFiles = files.filter(
 		filename !== 'videos'
 );
 
-console.log(`Found ${webpFiles.length} WebP images in ${inputFolder}. Generating thumbnails in ${outputFolder}...`);
+console.log(
+	`Found ${webpFiles.length} WebP images in ${inputFolder}. Generating thumbnails in ${outputFolder}...`
+);
 
 let totalOriginalBytes = 0;
 let totalThumbBytes = 0;
@@ -82,9 +87,10 @@ for (const filename of webpFiles) {
 
 const originalMB = (totalOriginalBytes / (1024 * 1024)).toFixed(2);
 const thumbMB = (totalThumbBytes / (1024 * 1024)).toFixed(2);
-const savingsPercent = totalOriginalBytes > 0
-	? (((totalOriginalBytes - totalThumbBytes) / totalOriginalBytes) * 100).toFixed(1)
-	: '0';
+const savingsPercent =
+	totalOriginalBytes > 0
+		? (((totalOriginalBytes - totalThumbBytes) / totalOriginalBytes) * 100).toFixed(1)
+		: '0';
 
 console.log(`\nCompleted thumbnail generation:`);
 console.log(`- New thumbnails generated: ${generatedCount}`);

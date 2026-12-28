@@ -1,17 +1,17 @@
-// Calculates and applies a jitter to space out overlapping markers on the map
-export const applyOverlappingMarkerJitter = (
-	points: App.Media.Metadata[]
-): {
-	point: App.Media.Metadata;
+import type { BaseLocation } from '$lib/types/location';
+
+export interface JitterPointResult<T extends BaseLocation> {
+	point: T;
 	offset: [number, number];
 	isOverlapping: boolean;
-}[] => {
+}
+
+// Calculates and applies a fixed spatial jitter to space out overlapping markers on the map
+export const applyOverlappingMarkerJitter = <T extends BaseLocation>(
+	points: T[]
+): JitterPointResult<T>[] => {
 	const memory = new Map<string, number>();
-	const jitteredPoints: {
-		point: App.Media.Metadata;
-		offset: [number, number];
-		isOverlapping: boolean;
-	}[] = [];
+	const jitteredPoints: JitterPointResult<T>[] = [];
 
 	points.forEach((point) => {
 		const key = `${point.longitude},${point.latitude}`;

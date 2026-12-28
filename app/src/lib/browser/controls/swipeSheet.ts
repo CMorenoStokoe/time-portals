@@ -75,7 +75,9 @@ export function swipeSheet(node: HTMLElement, options: SwipeSheetOptions = {}) {
 			hasDragged = true;
 			try {
 				handle.setPointerCapture(e.pointerId);
-			} catch {}
+			} catch {
+				/* ignore pointer capture errors */
+			}
 		}
 
 		if (!hasDragged) return;
@@ -99,7 +101,9 @@ export function swipeSheet(node: HTMLElement, options: SwipeSheetOptions = {}) {
 		if (handle.hasPointerCapture(e.pointerId)) {
 			try {
 				handle.releasePointerCapture(e.pointerId);
-			} catch {}
+			} catch {
+				/* ignore pointer capture release errors */
+			}
 		}
 
 		if (hasDragged) {
