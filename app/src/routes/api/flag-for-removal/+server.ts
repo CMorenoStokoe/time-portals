@@ -1,8 +1,11 @@
 import type { RequestHandler } from './$types';
 
-// Endpoint which flags a given landmark for removal from the app
+// Endpoint which flags a given landmark or filming location for removal/correction
 export const POST: RequestHandler = async ({ request }) => {
-	const { landmark } = await request.json();
-	console.warn('User flagged landmark for removal from app data', JSON.stringify(landmark));
+	const { domain = 'gibraltar', landmark, reason } = await request.json();
+	console.warn(
+		'User flagged location for removal/correction',
+		JSON.stringify({ domain, reason, landmark })
+	);
 	return new Response();
 };

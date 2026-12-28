@@ -2,8 +2,14 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const inputFolder = path.resolve('static/media/old');
-const outputFolder = path.resolve('static/media/optimised');
+const domainArgIndex = process.argv.indexOf('--domain');
+const domain = domainArgIndex !== -1 ? process.argv[domainArgIndex + 1] : 'gibraltar';
+const inputFolder =
+	domain === 'jordan' ? path.resolve('static/media/jordan/old') : path.resolve('static/media/old');
+const outputFolder =
+	domain === 'jordan'
+		? path.resolve('static/media/jordan/optimised')
+		: path.resolve('static/media/optimised');
 
 const toSharpPath = (filePath: string) => {
 	if (process.platform !== 'win32') return filePath;

@@ -25,27 +25,62 @@
 	font-display: swap;
 }
 
-/** GLobal styles */
+/** Global styles */
 html,
 body,
 app,
 #app {
 	height: 100%;
 	width: 100%;
-	background: #1c1917;
 }
 
-/** Historical Theme */
+/* Google font icons (access with <icon/> */
+icon {
+	font-family: 'Material Icons';
+}
+
+/** App color theme */
 @theme {
-	/* Fonts */
+	/* # Fonts */
 	--font-display: 'Grandstander', ui-serif, Georgia, serif;
 	--font-body: 'Roboto', ui-sans-serif, system-ui, sans-serif;
 	--font-greek: 'Caesar Dressing', ui-serif, Georgia, serif;
-	/*  Colors (for reference)
-	--color-primary: #7c2d12; --orange-900
-	--color-secondary: #1C1917; --stone-900
-	--color-accent: #FED7AA; ----orange-200
-	*/
+	--font-space: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+	/* # Colors */
+	/*  Common */
+	--color-primary: #7c2d12; /* --orange-900; */
+	--color-accent: #fed7aa; /* --orange-200; */
+	--color-text: white; /* #fff */
+	--color-dark: #1c1917; /* --stone-900; */
+	/*  Domain semantic defaults */
+	--color-domain-primary: var(--color-primary);
+	--color-domain-accent: var(--color-accent);
+	--color-domain-surface: #0c0a09;
+	--color-domain-text: white;
+	/*  Gibraltar */
+	--color-gibraltar-primary: var(--color-red-500); /* oklch(63.7% 0.237 25.331) = #fb2c36 */
+	--color-gibraltar-accent: var(--color-yellow-400); /* oklch(85.2% 0.199 91.936) */
+	--color-gibraltar-text: white /* #fff */;
+}
+
+[data-domain='gibraltar'] {
+	--color-domain-primary: var(--color-gibraltar-primary);
+	--color-domain-accent: var(--color-gibraltar-accent);
+	--color-domain-surface: #1c1917;
+	--color-domain-text: var(--color-gibraltar-text);
+}
+
+[data-domain='jordan'] {
+	--color-domain-primary: #c2410c;
+	--color-domain-accent: #f59e0b;
+	--color-domain-surface: #0c0a09;
+	--color-domain-text: #fafaf9;
+}
+
+.font-space-title {
+	font-family: var(--font-space);
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
 }
 
 /** Google MUI icons */
