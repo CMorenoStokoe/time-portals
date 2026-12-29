@@ -69,6 +69,8 @@ export interface GibraltarLandmark extends BaseLocation {
 	ai?: true;
 }
 
+export type JordanRegionId = 'wadi-rum' | 'greater-jordan';
+
 export type FranchiseId =
 	| 'dune'
 	| 'star-wars'
@@ -77,7 +79,9 @@ export type FranchiseId =
 	| 'star-trek'
 	| 'mars-classics'
 	| 'transformers'
-	| 'moon-knight';
+	| 'moon-knight'
+	| 'indiana-jones'
+	| 'jinn';
 
 export interface FilmStill {
 	filename: string;
@@ -88,6 +92,8 @@ export interface FilmStill {
 
 export interface JordanFilmLocation extends BaseLocation {
 	domain: 'jordan';
+	region: JordanRegionId;
+	regionLabel: string;
 	franchiseId: FranchiseId;
 	movieTitle: string;
 	releaseYear: number;

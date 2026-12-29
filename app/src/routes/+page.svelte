@@ -124,9 +124,10 @@
 							{jordanManifest.length} filming spots
 						</span>
 					</div>
-					<h2 class="font-space-title text-xl font-bold text-white">Jordan · Wadi Rum</h2>
+					<h2 class="font-space-title text-xl font-bold text-white">Jordan · Wadi Rum & Petra</h2>
 					<p class="mt-0.5 text-xs text-stone-200">
-						Space Film & TV Portals · Dune, Star Wars, Star Trek, Mars Classics, Prometheus & more
+						Space, Sci-Fi & Fantasy Portals · Dune, Star Wars, The Martian, Indiana Jones, Jinn,
+						Star Trek, Moon Knight & more
 					</p>
 				</div>
 				<span

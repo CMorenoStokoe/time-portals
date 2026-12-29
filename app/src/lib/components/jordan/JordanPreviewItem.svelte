@@ -39,6 +39,13 @@
 	<div
 		class="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 rounded-b bg-linear-to-t from-black/95 via-black/55 to-transparent"
 	></div>
+	{#if location.region === 'greater-jordan'}
+		<div
+			class="absolute top-1 left-1 rounded-full bg-emerald-950/85 px-1.5 py-0.5 text-[8px] font-semibold text-emerald-200 backdrop-blur-xs"
+		>
+			{location.regionLabel}
+		</div>
+	{/if}
 	<div
 		class="absolute top-1 right-1 flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold text-white backdrop-blur-xs"
 	>

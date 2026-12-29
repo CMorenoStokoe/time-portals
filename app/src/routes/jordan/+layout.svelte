@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>Jordan (Wadi Rum) — Space Film Portals</title>
+	<title>Jordan (Wadi Rum & Petra) — Space, Sci-Fi & Fantasy Film Portals</title>
 </svelte:head>
 
 <div class="relative h-full w-full" data-domain="jordan">
@@ -24,9 +24,9 @@
 		<Splash
 			logoSrc="/svg/logo.svg"
 			effect="fade"
-			title="WADI RUM · JORDAN"
-			subtitle="Space Film Portals"
-			alt="Wadi Rum Space Film Portals"
+			title="WADI RUM & PETRA · JORDAN"
+			subtitle="Space, Sci-Fi & Fantasy Portals"
+			alt="Wadi Rum and Petra Space, Sci-Fi and Fantasy Film Portals"
 		/>
 	{/if}
 </div>

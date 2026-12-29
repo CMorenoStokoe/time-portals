@@ -25,7 +25,7 @@ export const jordanFranchises: Record<FranchiseId, JordanFranchise> = {
 		icon: '/svg/jordan/emblems/house-atreides.svg',
 		iconClass: 'h-full w-full object-contain brightness-0 invert',
 		description:
-			'Denis Villeneuve filmed across Wadi Rum’s towering sandstone massifs and sweeping red dunes to bring Frank Herbert’s desert planet Arrakis to life in both Dune (2021) and Dune: Part Two (2024).',
+			'Denis Villeneuve filmed across Wadi Rum’s towering sandstone massifs, sweeping red dunes, and the neighboring Wadi Araba rift valley to bring Frank Herbert’s desert planet Arrakis to life in both Dune (2021) and Dune: Part Two (2024).',
 		defaultFilterIds: [
 			'dune-logo',
 			'dune-prophecy-logo',
@@ -165,6 +165,32 @@ export const jordanFranchises: Record<FranchiseId, JordanFranchise> = {
 		description:
 			'Marvel Studios filmed a week in Wadi Rum for Moon Knight Episodes 3 and 4, using Jordan’s dramatic escarpments and vast sand flats for Marc Spector and Layla’s desert search for Ammit’s tomb.',
 		defaultFilterIds: ['moon-knight-logo', 'jordan-unesco', 'jordan-flag']
+	},
+	'indiana-jones': {
+		id: 'indiana-jones',
+		title: 'Indiana Jones',
+		shortTitle: 'Indiana Jones',
+		movies: ['Indiana Jones and the Last Crusade (1989)'],
+		worlds: 'Canyon of the Crescent Moon',
+		accentColor: '#b45309',
+		icon: '/svg/jordan/emblems/indiana-jones-grail.svg',
+		iconClass: 'h-full w-full object-contain',
+		description:
+			'Steven Spielberg filmed the iconic climax of Indiana Jones and the Last Crusade in Petra, riding through The Siq gorge straight up to Al-Khazneh (The Treasury) as the entrance to the Holy Grail temple.',
+		defaultFilterIds: ['indiana-jones-logo', 'indiana-jones-grail']
+	},
+	jinn: {
+		id: 'jinn',
+		title: 'Jinn',
+		shortTitle: 'Jinn',
+		movies: ['Jinn (2019 TV · Netflix)'],
+		worlds: 'Ancient Petra',
+		accentColor: '#991b1b',
+		icon: '/svg/jordan/emblems/jinn-sigil.svg',
+		iconClass: 'h-full w-full object-contain',
+		description:
+			'Netflix’s first Arabic-language original series is a supernatural fantasy filmed across Petra’s ancient monuments, The Siq, desert plateaus, and Amman — where a school trip awakens spirits hidden among the rose-red cliffs.',
+		defaultFilterIds: ['jinn-logo', 'jinn-sigil']
 	}
 };
 

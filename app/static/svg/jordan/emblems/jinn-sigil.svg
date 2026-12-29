@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="jinnFlame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="35%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="jinnRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fca5a5"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- Broken mystical outer ring -->
+  <path d="M98 118A214 214 0 1 1 82 376" fill="none" stroke="url(#jinnRing)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M414 394A214 214 0 0 1 118 98" fill="none" stroke="#fef3c7" stroke-opacity="0.4" stroke-width="6" stroke-dasharray="10 14" stroke-linecap="round"/>
+  <!-- Crescent Cradle -->
+  <path d="M256 410c-96 0-164-66-164-154 0-58 32-110 82-136-30 34-44 74-44 118 0 72 56 126 126 126s126-54 126-126c0-44-14-84-44-118 50 26 82 78 82 136 0 88-68 154-164 154z" fill="url(#jinnRing)" stroke="#450a0a" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Central Petra/Desert Flame -->
+  <path d="M256 84c20 56 68 92 68 154 0 46-30 84-68 84s-68-38-68-84c0-30 14-56 32-78-4 22 6 38 18 42-6-36 0-76 18-118z" fill="url(#jinnFlame)" stroke="#450a0a" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M256 178c16 26 30 46 30 74 0 22-14 38-30 38s-30-16-30-38c0-28 14-48 30-74z" fill="#fef3c7" fill-opacity="0.92"/>
+  <!-- Eight-point Nabataean star sparkle above flame -->
+  <path d="M256 40l5 16 16 5-16 5-5 16-5-16-16-5 16-5z" fill="#fde68a"/>
+</svg>

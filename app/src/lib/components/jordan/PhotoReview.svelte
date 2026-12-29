@@ -159,7 +159,7 @@
 		{#if composed}
 			<img
 				src={composed.dataUrl}
-				alt="Wadi Rum capture with selected emblem and grade"
+				alt={`${location.regionLabel}, Jordan capture with selected emblem and grade`}
 				class="max-h-full max-w-full rounded-xl object-contain shadow-2xl"
 			/>
 		{:else if renderError}
@@ -223,7 +223,7 @@
 		<ShareModal
 			title={`${location.fictionalWorld} · ${location.location} — Time Portals`}
 			subtitle={`${location.location} · ${location.movieTitle} (${location.releaseYear})`}
-			shareText={`At ${location.location} in Wadi Rum — filmed as ${location.fictionalWorld} in ${location.movieTitle} (${location.releaseYear})!`}
+			shareText={`At ${location.location} in ${location.regionLabel}, Jordan — filmed as ${location.fictionalWorld} in ${location.movieTitle} (${location.releaseYear})!`}
 			{shareUrl}
 			customFile={composed.file}
 			customPreviewUrl={composed.dataUrl}

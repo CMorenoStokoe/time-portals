@@ -2,18 +2,18 @@ import type { DomainConfig } from '$lib/types/domain';
 
 export const jordanConfig: DomainConfig = {
 	id: 'jordan',
-	name: 'Jordan · Wadi Rum',
-	subtitle: 'Space Film Portals',
+	name: 'Jordan · Wadi Rum & Petra',
+	subtitle: 'Space, Sci-Fi & Fantasy Film Portals',
 	description:
-		'Explore iconic alien worlds filmed in Wadi Rum, compare shots with today, and snap photos with in-universe emblems.',
+		'Explore iconic alien worlds and fantasy landmarks filmed across Wadi Rum, Wadi Araba, and Petra, compare shots with today, and snap photos with in-universe emblems.',
 	route: '/jordan',
 	mediaBasePath: '/media/jordan',
 	logoSplash: '/svg/logo.svg',
 	logoXs: '/svg/logo.svg',
 	splashEffect: 'fade',
 	map: {
-		center: [35.44, 29.58],
-		zoom: 10.6,
+		center: [35.42, 29.9],
+		zoom: 8.15,
 		style: 'mapbox://styles/mapbox/satellite-streets-v12',
 		alternateStyle: {
 			label: 'Terrain',
@@ -23,7 +23,7 @@ export const jordanConfig: DomainConfig = {
 	},
 	shareAppName: 'Time Portals — Jordan',
 	sharePrimaryLabel: 'Film Shot',
-	shareReferenceLabel: 'Today in Wadi Rum',
+	shareReferenceLabel: 'Today in Jordan',
 	allCategoriesLabel: 'All',
 	allCategoriesSublabel: 'movies'
 };

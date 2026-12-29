@@ -69,16 +69,13 @@
 				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
 				style="background-color: {franchise.accentColor};"
 			>
-				<img
-					src={franchise.icon}
-					alt={franchise.title}
-					class="h-3.5 w-3.5 object-contain {franchise.id === 'dune' ||
-					franchise.id === 'star-wars' ||
-					franchise.id === 'mars-classics' ||
-					franchise.id === 'transformers'
-						? 'brightness-0 invert'
-						: 'rounded-full'}"
-				/>
+				<span class="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
+					<img
+						src={franchise.icon}
+						alt={franchise.title}
+						class={franchise.iconClass ?? 'h-full w-full object-contain'}
+					/>
+				</span>
 				{location.movieTitle} ({location.releaseYear})
 			</span>
 			{#if location.format === 'tv'}
@@ -88,6 +85,11 @@
 					TV
 				</span>
 			{/if}
+			<span
+				class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-200"
+			>
+				{location.regionLabel}
+			</span>
 			<span
 				class="rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] tracking-wider text-amber-200 uppercase"
 			>
@@ -182,7 +184,7 @@
 			>
 				<img
 					src={todaySrc}
-					alt={`${location.location} in Wadi Rum today`}
+					alt={`${location.location} in ${location.regionLabel} today`}
 					class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
 				/>
 				<div

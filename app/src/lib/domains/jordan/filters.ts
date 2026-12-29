@@ -60,6 +60,8 @@ export const LOGO_FILTER_GROUPS: { id: LogoFilterGroupId; label: string }[] = [
 	{ id: 'alien', label: 'Prometheus' },
 	{ id: 'transformers', label: 'Transformers' },
 	{ id: 'moon-knight', label: 'Moon Knight' },
+	{ id: 'indiana-jones', label: 'Indiana Jones' },
+	{ id: 'jinn', label: 'Jinn' },
 	{ id: 'jordan', label: 'Jordan' }
 ];
 
@@ -71,7 +73,9 @@ export const FRANCHISE_PRIMARY_LOGO_ID: Record<FranchiseId, string> = {
 	'star-trek': 'star-trek-discovery-logo',
 	'mars-classics': 'mars-symbol',
 	transformers: 'transformers-logo',
-	'moon-knight': 'moon-knight-logo'
+	'moon-knight': 'moon-knight-logo',
+	'indiana-jones': 'indiana-jones-logo',
+	jinn: 'jinn-logo'
 };
 
 export const JORDAN_LOGO_FILTERS: LogoFilterPreset[] = [
@@ -705,13 +709,77 @@ export const JORDAN_LOGO_FILTERS: LogoFilterPreset[] = [
 		kind: 'title'
 	},
 
+	// ── INDIANA JONES (2) ─────────────────────────────────────
+	{
+		id: 'indiana-jones-logo',
+		name: 'Indiana Jones',
+		organization: 'Indiana Jones and the Last Crusade',
+		franchiseId: 'indiana-jones',
+		movieTitle: 'Indiana Jones and the Last Crusade',
+		subtitle: 'Petra · Official Title (1989)',
+		emblemSrc: '/svg/jordan/emblems/indiana-jones-logo.svg',
+		accentColor: '#b45309',
+		defaultGrade: 'arrakis-spice',
+		defaultLayout: 'cinema',
+		stampTagline: 'INDIANA JONES · PETRA',
+		backdrop: 'none',
+		kind: 'title'
+	},
+	{
+		id: 'indiana-jones-grail',
+		name: 'Holy Grail',
+		organization: 'Grail Temple Crest',
+		franchiseId: 'indiana-jones',
+		movieTitle: 'Indiana Jones and the Last Crusade',
+		subtitle: 'Canyon of the Crescent Moon',
+		emblemSrc: '/svg/jordan/emblems/indiana-jones-grail.svg',
+		accentColor: '#f59e0b',
+		defaultGrade: 'arrakis-spice',
+		defaultLayout: 'badge',
+		stampTagline: 'CANYON OF THE CRESCENT MOON',
+		backdrop: 'none',
+		kind: 'emblem'
+	},
+
+	// ── JINN (2) ──────────────────────────────────────────────
+	{
+		id: 'jinn-logo',
+		name: 'Jinn',
+		organization: 'Jinn (Netflix Series)',
+		franchiseId: 'jinn',
+		movieTitle: 'Jinn',
+		subtitle: 'Petra · Supernatural TV (2019)',
+		emblemSrc: '/svg/jordan/emblems/jinn-logo.png',
+		accentColor: '#991b1b',
+		defaultGrade: 'deep-space',
+		defaultLayout: 'cinema',
+		stampTagline: 'JINN · ANCIENT PETRA',
+		backdrop: 'none',
+		kind: 'title'
+	},
+	{
+		id: 'jinn-sigil',
+		name: 'Jinn Flame',
+		organization: 'Petra Jinn Sigil',
+		franchiseId: 'jinn',
+		movieTitle: 'Jinn',
+		subtitle: 'Smokeless Fire Crest',
+		emblemSrc: '/svg/jordan/emblems/jinn-sigil.svg',
+		accentColor: '#dc2626',
+		defaultGrade: 'deep-space',
+		defaultLayout: 'badge',
+		stampTagline: 'JINN · PETRA & AMMAN',
+		backdrop: 'none',
+		kind: 'emblem'
+	},
+
 	// ── WADI RUM / JORDAN HERITAGE (3) ────────────────────────
 	{
 		id: 'jordan-unesco',
 		name: 'UNESCO',
 		organization: 'UNESCO World Heritage',
 		franchiseId: 'jordan',
-		subtitle: 'Wadi Rum Protected Area',
+		subtitle: 'Wadi Rum & Petra · UNESCO',
 		emblemSrc: '/svg/jordan/emblems/unesco-world-heritage.svg',
 		accentColor: '#78716c',
 		defaultGrade: 'natural',
@@ -739,12 +807,12 @@ export const JORDAN_LOGO_FILTERS: LogoFilterPreset[] = [
 		name: 'Jordan Flag',
 		organization: 'Flag of Jordan',
 		franchiseId: 'jordan',
-		subtitle: 'Wadi Rum · Jordan',
+		subtitle: 'Wadi Rum · Petra · Jordan',
 		emblemSrc: '/svg/jordan/emblems/jordan-flag.svg',
 		accentColor: '#15803d',
 		defaultGrade: 'natural',
 		defaultLayout: 'postcard',
-		stampTagline: 'WADI RUM · JORDAN',
+		stampTagline: 'JORDAN · WADI RUM & PETRA',
 		backdrop: 'none',
 		kind: 'emblem'
 	}

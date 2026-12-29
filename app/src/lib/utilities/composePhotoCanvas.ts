@@ -267,7 +267,7 @@ export const composeDecoratedPhoto = async ({
 		ctx.font = '500 19px Roboto, system-ui, sans-serif';
 		ctx.fillStyle = subTextColor;
 		const coords = formatCoordinates(location.latitude, location.longitude);
-		ctx.fillText(`Wadi Rum, Jordan · ${coords}`, textX, baseY + 60);
+		ctx.fillText(`${location.regionLabel}, Jordan · ${coords}`, textX, baseY + 60);
 
 		ctx.restore();
 	}
@@ -283,7 +283,7 @@ export const composeDecoratedPhoto = async ({
 		);
 	});
 
-	const safeName = `wadi-rum-${location?.id ?? 'portal'}-${logoFilter?.id ?? 'raw'}.jpg`;
+	const safeName = `jordan-${location?.id ?? 'portal'}-${logoFilter?.id ?? 'raw'}.jpg`;
 	const file = new File([blob], safeName, { type: 'image/jpeg' });
 	const dataUrl = URL.createObjectURL(blob);
 

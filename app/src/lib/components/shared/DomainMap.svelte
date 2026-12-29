@@ -28,7 +28,10 @@
 		selectedPreview,
 		previewItem,
 		shareActions,
-		mapOverlayActions
+		mapOverlayActions,
+		cameraFocus,
+		fitFilteredBounds = false,
+		showAllInPreview = false
 	}: {
 		config: DomainConfig;
 		items: T[];
@@ -46,6 +49,9 @@
 		previewItem: Snippet<[T]>;
 		shareActions?: Snippet<[T]>;
 		mapOverlayActions?: Snippet;
+		cameraFocus?: { center: [number, number]; zoom: number; key: number };
+		fitFilteredBounds?: boolean;
+		showAllInPreview?: boolean;
 	} = $props();
 
 	let container: HTMLDivElement;
@@ -56,6 +62,7 @@
 	let offset: Record<string, [number, number]> = {};
 	let mapReady = $state(false);
 	let lastFocusedId: string | undefined;
+	let lastCameraFocusKey: number | undefined;
 
 	let selectedCategoryId = $state<string | undefined>(undefined);
 	let usingAlternateStyle = $state(false);
@@ -65,10 +72,59 @@
 	const computePreviews = (catId?: string): T[] => {
 		const sorted = sortItems ? [...items].sort(sortItems) : [...items];
 		if (catId) {
-			return sorted.filter((item) => getItemCategory(item).id === catId).slice(0, 24);
+			return sorted.filter((item) => getItemCategory(item).id === catId).slice(0, 60);
+		}
+		if (showAllInPreview) {
+			return sorted.slice(0, 60);
 		}
 		const featured = sorted.filter((item) => item.featured);
-		return featured.length > 0 ? featured : sorted.slice(0, 24);
+		return featured.length > 0 ? featured : sorted.slice(0, 60);
+	};
+
+	const fitBoundsFor = (points: T[]) => {
+		if (!map || points.length === 0) return;
+		if (points.length === 1) {
+			const [p] = points;
+			map.flyTo({
+				center: [p.longitude, p.latitude],
+				zoom: Math.max(config.map.zoom, 12.2),
+				padding: { top: 88, bottom: 200, left: 28, right: 28 },
+				duration: 900
+			});
+			return;
+		}
+		let minLng = Infinity;
+		let maxLng = -Infinity;
+		let minLat = Infinity;
+		let maxLat = -Infinity;
+		for (const p of points) {
+			if (p.longitude < minLng) minLng = p.longitude;
+			if (p.longitude > maxLng) maxLng = p.longitude;
+			if (p.latitude < minLat) minLat = p.latitude;
+			if (p.latitude > maxLat) maxLat = p.latitude;
+		}
+		const lngSpan = maxLng - minLng;
+		const latSpan = maxLat - minLat;
+		if (Math.max(lngSpan, latSpan) < 0.006) {
+			map.flyTo({
+				center: [(minLng + maxLng) / 2, (minLat + maxLat) / 2],
+				zoom: 13.2,
+				padding: { top: 88, bottom: 200, left: 28, right: 28 },
+				duration: 900
+			});
+			return;
+		}
+		map.fitBounds(
+			[
+				[minLng, minLat],
+				[maxLng, maxLat]
+			],
+			{
+				padding: { top: 96, bottom: 200, left: 36, right: 36 },
+				maxZoom: 13.0,
+				duration: 900
+			}
+		);
 	};
 
 	const placeClickMarker = (point: T) => {
@@ -87,8 +143,10 @@
 
 	const focusPoint = (point: T) => {
 		lastFocusedId = point.id;
+		const currentZoom = map?.getZoom() ?? config.map.zoom;
 		map?.easeTo({
 			center: [point.longitude, point.latitude],
+			...(currentZoom < 10.4 ? { zoom: 11.4 } : {}),
 			padding: { top: 0, bottom: 300, left: 0, right: 0 }
 		});
 		onSelectItem(point);
@@ -122,6 +180,16 @@
 		onSelectItem(undefined);
 		mapClickMarker?.remove();
 		mapClickMarker = undefined;
+		if (fitFilteredBounds && map) {
+			if (catId) {
+				const matching = items.filter((point) => getItemCategory(point).id === catId);
+				fitBoundsFor(matching);
+			} else if (cameraFocus) {
+				map.flyTo({ center: cameraFocus.center, zoom: cameraFocus.zoom, duration: 900 });
+			} else {
+				fitBoundsFor(items);
+			}
+		}
 	};
 
 	const toggleMapStyle = () => {
@@ -173,6 +241,29 @@
 
 	$effect(() => {
 		const ready = mapReady;
+		void items;
+		void categories;
+		if (!ready || !map) return;
+		if (selectedCategoryId && !categories.some((c) => c.id === selectedCategoryId)) {
+			selectedCategoryId = undefined;
+			onSelectCategory?.(undefined);
+		}
+		renderMarkers();
+		previewItems = computePreviews(selectedCategoryId);
+	});
+
+	$effect(() => {
+		const ready = mapReady;
+		const focus = cameraFocus;
+		if (!ready || !map || !focus) return;
+		if (focus.key !== lastCameraFocusKey) {
+			lastCameraFocusKey = focus.key;
+			map.flyTo({ center: focus.center, zoom: focus.zoom, duration: 900 });
+		}
+	});
+
+	$effect(() => {
+		const ready = mapReady;
 		const item = selectedItem;
 		if (!ready || !map) return;
 
@@ -185,8 +276,10 @@
 
 		if (item.id !== lastFocusedId) {
 			lastFocusedId = item.id;
+			const currentZoom = map.getZoom();
 			map.easeTo({
 				center: [item.longitude, item.latitude],
+				...(currentZoom < 10.4 ? { zoom: 11.4 } : {}),
 				padding: { top: 0, bottom: 300, left: 0, right: 0 }
 			});
 			placeClickMarker(item);
