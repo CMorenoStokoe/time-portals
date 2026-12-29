@@ -50,12 +50,14 @@
 
 	let videoEl = $state<HTMLVideoElement | null>(null);
 	let fileInputEl = $state<HTMLInputElement | null>(null);
-	let captureInputEl = $state<HTMLInputElement | null>(null);
 
 	let facingMode = $state<'environment' | 'user'>('environment');
-	let stream = $state<MediaStream | null>(null);
+	let stream: MediaStream | null = null;
 	let cameraReady = $state(false);
+	let cameraStarting = $state(false);
 	let cameraError = $state<string | null>(null);
+	let cameraRequestId = 0;
+	let destroyed = false;
 	// Ghost guide index: -1 = off, 0..filmStills.length-1 = film stills, filmStills.length = today
 	let ghostIndex = $state(-1);
 	const ghostStills = $derived(
@@ -76,41 +78,186 @@
 	const stopStream = () => {
 		stream?.getTracks().forEach((track) => track.stop());
 		stream = null;
+		if (videoEl && videoEl.srcObject) {
+			videoEl.srcObject = null;
+		}
 		cameraReady = false;
 	};
 
-	const startCamera = async () => {
-		stopStream();
-		cameraError = null;
-		if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-			cameraError = 'Live camera unavailable in this browser. Use device camera or import a photo.';
-			return;
+	const getErrorName = (err: unknown): string => {
+		if (err instanceof DOMException || err instanceof Error) {
+			return err.name;
 		}
-		try {
-			const mediaStream = await navigator.mediaDevices.getUserMedia({
+		return '';
+	};
+
+	const isPermissionError = (err: unknown): boolean =>
+		['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(getErrorName(err));
+
+	const acquireCameraStream = async (
+		preferredFacing: 'environment' | 'user'
+	): Promise<MediaStream> => {
+		const constraintsList: MediaStreamConstraints[] = [
+			{
 				video: {
-					facingMode: { ideal: facingMode },
+					facingMode: { ideal: preferredFacing },
 					width: { ideal: 1920 },
 					height: { ideal: 1080 }
 				},
 				audio: false
-			});
-			stream = mediaStream;
-			if (videoEl) {
-				videoEl.srcObject = mediaStream;
-				await videoEl.play();
+			},
+			{
+				video: { facingMode: preferredFacing },
+				audio: false
+			},
+			{
+				video: true,
+				audio: false
 			}
-			cameraReady = true;
-		} catch {
-			cameraError = 'Camera access was denied or unavailable. Take or import a photo instead.';
+		];
+
+		let lastError: unknown;
+		for (const constraints of constraintsList) {
+			try {
+				return await navigator.mediaDevices.getUserMedia(constraints);
+			} catch (err) {
+				if (isPermissionError(err)) {
+					throw err;
+				}
+				lastError = err;
+			}
+		}
+		throw lastError ?? new Error('Unable to acquire camera stream');
+	};
+
+	const formatCameraError = (err: unknown): string => {
+		if (typeof window !== 'undefined' && !window.isSecureContext) {
+			return 'Live camera requires HTTPS (or localhost). Open this page over HTTPS or import a photo from your gallery.';
+		}
+		const name = getErrorName(err);
+		switch (name) {
+			case 'NotAllowedError':
+			case 'PermissionDeniedError':
+			case 'SecurityError':
+				return 'Camera permission was blocked. Allow camera access in your browser site settings, then retry.';
+			case 'NotFoundError':
+			case 'DevicesNotFoundError':
+				return 'No camera was found on this device. Connect a camera and retry, or choose a photo from your gallery.';
+			case 'NotReadableError':
+			case 'TrackStartError':
+				return 'Camera is already in use by another app or tab. Close it and retry, or choose a photo from your gallery.';
+			default:
+				return name
+					? `Could not start live camera (${name}). Retry permission or choose a photo from your gallery.`
+					: 'Could not start live camera. Retry permission or choose a photo from your gallery.';
 		}
 	};
 
-	$effect(() => {
-		if (videoEl && stream) {
-			videoEl.srcObject = stream;
+	const waitForVideoReady = (el: HTMLVideoElement): Promise<void> =>
+		el.readyState >= 2
+			? Promise.resolve()
+			: new Promise<void>((resolve) => {
+					const done = () => {
+						clearTimeout(timer);
+						el.removeEventListener('loadedmetadata', done);
+						el.removeEventListener('error', done);
+						resolve();
+					};
+					const timer = setTimeout(done, 2000);
+					el.addEventListener('loadedmetadata', done, { once: true });
+					el.addEventListener('error', done, { once: true });
+				});
+
+	const startCamera = async () => {
+		const reqId = ++cameraRequestId;
+		stopStream();
+		cameraError = null;
+		cameraStarting = true;
+
+		if (typeof window !== 'undefined' && !window.isSecureContext) {
+			cameraStarting = false;
+			cameraError =
+				'Live camera requires HTTPS (or localhost). Open this page over HTTPS or import a photo from your gallery.';
+			return;
 		}
-	});
+
+		if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+			cameraStarting = false;
+			cameraError =
+				'Live camera is unavailable in this browser. Retry in a supported browser or choose a photo from your gallery.';
+			return;
+		}
+
+		let mediaStream: MediaStream | null = null;
+		let streamAcquired = false;
+		try {
+			mediaStream = await acquireCameraStream(facingMode);
+			streamAcquired = true;
+
+			if (destroyed || reqId !== cameraRequestId) {
+				mediaStream.getTracks().forEach((track) => track.stop());
+				return;
+			}
+
+			stream = mediaStream;
+			const el = videoEl;
+			if (!el) {
+				throw new Error('Video element unavailable');
+			}
+
+			el.muted = true;
+			el.playsInline = true;
+			el.srcObject = mediaStream;
+
+			try {
+				await el.play();
+			} catch (playErr) {
+				if (destroyed || reqId !== cameraRequestId) {
+					return;
+				}
+				if (getErrorName(playErr) === 'AbortError') {
+					await waitForVideoReady(el);
+					if (destroyed || reqId !== cameraRequestId) {
+						return;
+					}
+					await el.play();
+				} else {
+					throw playErr;
+				}
+			}
+
+			if (destroyed || reqId !== cameraRequestId) {
+				return;
+			}
+			cameraReady = true;
+		} catch (err) {
+			if (mediaStream) {
+				mediaStream.getTracks().forEach((track) => track.stop());
+			}
+			if (stream === mediaStream) {
+				stream = null;
+			}
+			if (videoEl && videoEl.srcObject === mediaStream) {
+				videoEl.srcObject = null;
+			}
+			cameraReady = false;
+			if (destroyed || reqId !== cameraRequestId) {
+				return;
+			}
+			if (streamAcquired) {
+				const name = getErrorName(err);
+				cameraError = name
+					? `Camera connected, but live preview could not start (${name}). Retry or choose a photo from your gallery.`
+					: 'Camera connected, but live preview could not start. Retry or choose a photo from your gallery.';
+			} else {
+				cameraError = formatCameraError(err);
+			}
+		} finally {
+			if (!destroyed && reqId === cameraRequestId) {
+				cameraStarting = false;
+			}
+		}
+	};
 
 	const flipCamera = async () => {
 		facingMode = facingMode === 'environment' ? 'user' : 'environment';
@@ -175,7 +322,11 @@
 		void startCamera();
 	});
 
-	onDestroy(stopStream);
+	onDestroy(() => {
+		destroyed = true;
+		cameraRequestId += 1;
+		stopStream();
+	});
 
 	const ghostSrc = $derived(
 		ghostIndex === -1
@@ -213,19 +364,11 @@
 </script>
 
 <div class="absolute inset-0 z-30 flex flex-col bg-black text-white">
-	<!-- Hidden file inputs for universal fallback & photo import -->
+	<!-- Hidden file input for photo import -->
 	<input
 		bind:this={fileInputEl}
 		type="file"
 		accept="image/*"
-		class="hidden"
-		onchange={handleFilePick}
-	/>
-	<input
-		bind:this={captureInputEl}
-		type="file"
-		accept="image/*"
-		capture="environment"
 		class="hidden"
 		onchange={handleFilePick}
 	/>
@@ -282,16 +425,27 @@
 
 	<!-- Viewfinder Area -->
 	<div class="relative mx-2 min-h-0 flex-1 overflow-hidden rounded-2xl bg-stone-900">
-		{#if !cameraError}
-			<video
-				bind:this={videoEl}
-				playsinline
-				autoplay
-				muted
-				class="h-full w-full object-cover {facingMode === 'user' ? '-scale-x-100' : ''}"
-				style="filter: {selectedGrade.cssFilter};"
-			></video>
+		<video
+			bind:this={videoEl}
+			playsinline
+			autoplay
+			muted
+			class="h-full w-full object-cover {facingMode === 'user' ? '-scale-x-100' : ''} {cameraError
+				? 'hidden'
+				: ''}"
+			style="filter: {selectedGrade.cssFilter};"
+		></video>
 
+		{#if cameraStarting && !cameraError && !cameraReady}
+			<div
+				class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-center"
+			>
+				<icon class="icon text-4xl text-amber-400">photo_camera</icon>
+				<p class="text-xs text-stone-300">Starting camera…</p>
+			</div>
+		{/if}
+
+		{#if !cameraError}
 			{#if selectedGrade.tintColor && selectedGrade.tintAlpha}
 				<div
 					class="pointer-events-none absolute inset-0"
@@ -372,10 +526,11 @@
 				<div class="flex w-full max-w-xs flex-col gap-2">
 					<button
 						type="button"
-						onclick={() => captureInputEl?.click()}
-						class="cursor-pointer rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-black"
+						disabled={cameraStarting}
+						onclick={() => void startCamera()}
+						class="cursor-pointer rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-black disabled:opacity-50"
 					>
-						Take Photo with Device Camera
+						{cameraStarting ? 'Requesting Camera…' : 'Take Photo (Retry Permission)'}
 					</button>
 					<button
 						type="button"
